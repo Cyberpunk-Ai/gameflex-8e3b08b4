@@ -9,7 +9,7 @@ const Page: any = (props: any) => (
     <LazyPage {...props} />
   </Suspense>
 );
-export const Route = createFileRoute("/flexes")({
+export const Route = createFileRoute("/reels")({
   head: () =>
     pageSeo({
       title: "Flex — Short Gaming Clips | GameFlex",
