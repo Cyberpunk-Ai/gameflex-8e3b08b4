@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.sync_tournament_participants() FROM anon, authenticated, public;
