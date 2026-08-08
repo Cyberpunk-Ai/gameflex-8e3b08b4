@@ -12,6 +12,6 @@ export const STORAGE_BUCKETS = {
   STATUS_MEDIA: "status-media",
   AVATARS: "avatars",
   TOURNAMENT_IMAGES: "tournament-images",
-  FLEX: "flexes",
+  FLEX: "flex",
   MESSAGES: "messages",
 } as const;

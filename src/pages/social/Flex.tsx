@@ -289,7 +289,7 @@ export default function Flexes() {
   };
 
   const handleShare = async (flexId: string) => {
-    const url = `${window.location.origin}/flexes?id=${flexId}`;
+    const url = `${window.location.origin}/flex?id=${flexId}`;
     if (navigator.share) {
       try {
         await navigator.share({ title: "Check out this flex on GameFlex", url });

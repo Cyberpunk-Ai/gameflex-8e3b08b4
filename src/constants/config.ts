@@ -22,7 +22,7 @@ export const SUPABASE_BUCKETS = {
   TOURNAMENT_IMAGES: "tournament-images",
   MARKETPLACE: "marketplace",
   STORIES: "stories",
-  FLEX: "flexes",
+  FLEX: "flex",
 };
 
 export const REALTIME_CHANNELS = {

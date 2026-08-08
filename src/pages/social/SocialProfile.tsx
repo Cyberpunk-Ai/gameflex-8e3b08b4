@@ -709,7 +709,7 @@ export default function SocialProfile() {
                 </h3>
                 <p className="text-muted-foreground text-xs max-w-xs mx-auto mb-4">
                   {tab === "posts" && "Share your gaming highlights and photos to showcase them here."}
-                  {tab === "flexes" && "Upload short video clips to build your personal gaming flex flex."}
+                  {tab === "flexes" && "Upload short video clips to build your personal gaming flex reel."}
                   {tab === "saved" && "Bookmarked photos and clips will appear in your saved collection."}
                 </p>
                 {tab === "posts" && (

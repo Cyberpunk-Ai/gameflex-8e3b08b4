@@ -7,7 +7,7 @@ export function Layout() {
   const socialPaths = [
     "/social",
     "/explore",
-    "/flexes",
+    "/flex",
     "/stories",
     "/search",
     "/trending",
