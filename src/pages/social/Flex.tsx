@@ -33,7 +33,7 @@ import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatDistanceToNow } from "date-fns";
 
-export default function Flexes() {
+export default function Flex() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();

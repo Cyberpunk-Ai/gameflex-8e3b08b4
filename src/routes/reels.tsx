@@ -1,19 +1,8 @@
-// @ts-nocheck
-import { pageSeo } from "@/lib/seo";
-import { createFileRoute } from "@tanstack/react-router";
-import React, { lazy, Suspense } from "react";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-const LazyPage = lazy(() => import("@/pages/social/Flexes"));
-const Page: any = (props: any) => (
-  <Suspense fallback={null}>
-    <LazyPage {...props} />
-  </Suspense>
-);
+// Legacy URL: Reels was renamed to Flex. Keep the old path working.
 export const Route = createFileRoute("/reels")({
-  head: () =>
-    pageSeo({
-      title: "Flex — Short Gaming Clips | GameFlex",
-      description: "Scroll the best short-form gameplay clips uploaded by GameFlex creators.",
-    }),
-  component: Page,
+  beforeLoad: () => {
+    throw redirect({ to: "/flex", replace: true });
+  },
 });
