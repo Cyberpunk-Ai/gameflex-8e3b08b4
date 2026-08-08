@@ -33,7 +33,7 @@ import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatDistanceToNow } from "date-fns";
 
-export default function Reels() {
+export default function Flexes() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -41,17 +41,17 @@ export default function Reels() {
   const [muted, setMuted] = useState(true);
   const [showMuteIcon, setShowMuteIcon] = useState(false);
   const [commentsOpen, setCommentsOpen] = useState(false);
-  const [selectedReelId, setSelectedReelId] = useState<string | null>(null);
+  const [selectedFlexId, setSelectedFlexId] = useState<string | null>(null);
   const [commentText, setCommentText] = useState("");
-  const [likedReelIds, setLikedReelIds] = useState<Set<string>>(new Set());
-  const [savedReelIds, setSavedReelIds] = useState<Set<string>>(new Set());
+  const [likedFlexIds, setLikedFlexIds] = useState<Set<string>>(new Set());
+  const [savedFlexIds, setSavedFlexIds] = useState<Set<string>>(new Set());
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const { data: reels = [] } = useQuery({
-    queryKey: ["reels", user?.id],
+  const { data: flexes = [] } = useQuery({
+    queryKey: ["flexes", user?.id],
     queryFn: async () => {
       try {
-        const { items } = await recommendationService.fetchRecommendations("reels", user?.id, 50);
+        const { items } = await recommendationService.fetchRecommendations("flexes", user?.id, 50);
         const data = items.map((item: any) => item.payload);
         const ids = [...new Set(data.map((s: any) => s.user_id))];
         const { data: profiles } = await supabase
@@ -79,16 +79,16 @@ export default function Reels() {
     },
   });
 
-  // Fetch comments for selected reel
+  // Fetch comments for selected flex
   const { data: comments = [] } = useQuery({
-    queryKey: ["reel-comments", selectedReelId],
-    enabled: !!selectedReelId && commentsOpen,
+    queryKey: ["flex-comments", selectedFlexId],
+    enabled: !!selectedFlexId && commentsOpen,
     queryFn: async () => {
       try {
         const { data: commentsData } = await supabase
           .from("status_comments")
           .select("*")
-          .eq("status_id", selectedReelId!)
+          .eq("status_id", selectedFlexId!)
           .order("created_at", { ascending: true });
 
         if (!commentsData) return [];
@@ -108,7 +108,7 @@ export default function Reels() {
   });
 
   const likeMutation = useMutation({
-    mutationFn: async ({ reelId, isLiked }: { reelId: string; isLiked: boolean }) => {
+    mutationFn: async ({ flexId, isLiked }: { flexId: string; isLiked: boolean }) => {
       if (!user) throw new Error("Sign in required");
 
       try {
@@ -116,10 +116,10 @@ export default function Reels() {
           await supabase
             .from("status_likes")
             .delete()
-            .eq("status_id", reelId)
+            .eq("status_id", flexId)
             .eq("user_id", user.id);
         } else {
-          await supabase.from("status_likes").insert({ status_id: reelId, user_id: user.id });
+          await supabase.from("status_likes").insert({ status_id: flexId, user_id: user.id });
         }
       } catch (err) {
         // Table might not exist - use optimistic UI only
@@ -127,12 +127,12 @@ export default function Reels() {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["reels"] });
+      queryClient.invalidateQueries({ queryKey: ["flexes"] });
     },
   });
 
   const saveMutation = useMutation({
-    mutationFn: async ({ reelId, isSaved }: { reelId: string; isSaved: boolean }) => {
+    mutationFn: async ({ flexId, isSaved }: { flexId: string; isSaved: boolean }) => {
       if (!user) throw new Error("Sign in required");
 
       try {
@@ -140,27 +140,27 @@ export default function Reels() {
           await supabase
             .from("status_saves")
             .delete()
-            .eq("status_id", reelId)
+            .eq("status_id", flexId)
             .eq("user_id", user.id);
         } else {
-          await supabase.from("status_saves").insert({ status_id: reelId, user_id: user.id });
+          await supabase.from("status_saves").insert({ status_id: flexId, user_id: user.id });
         }
       } catch (err) {
         toast({ title: isSaved ? "Unsaved" : "Saved!", description: "This feature is in beta." });
       }
     },
-    onSuccess: (_data, { reelId, isSaved }) => {
-      setSavedReelIds((prev) => {
+    onSuccess: (_data, { flexId, isSaved }) => {
+      setSavedFlexIds((prev) => {
         const next = new Set(prev);
-        if (isSaved) next.delete(reelId);
-        else next.add(reelId);
+        if (isSaved) next.delete(flexId);
+        else next.add(flexId);
         return next;
       });
       if (!isSaved) {
         void recommendationEventService.recordEvent({
           userId: user?.id ?? null,
-          entityType: "reel",
-          entityId: reelId,
+          entityType: "flex",
+          entityId: flexId,
           action: "save",
         });
       }
@@ -168,18 +168,18 @@ export default function Reels() {
   });
 
   const commentMutation = useMutation({
-    mutationFn: async ({ reelId, content }: { reelId: string; content: string }) => {
+    mutationFn: async ({ flexId, content }: { flexId: string; content: string }) => {
       if (!user) throw new Error("Sign in required");
       try {
         await supabase
           .from("status_comments")
-          .insert({ status_id: reelId, user_id: user.id, content });
+          .insert({ status_id: flexId, user_id: user.id, content });
       } catch {
         toast({ title: "Comment posted", description: "This feature is in beta." });
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["reel-comments", selectedReelId] });
+      queryClient.invalidateQueries({ queryKey: ["flex-comments", selectedFlexId] });
       setCommentText("");
     },
   });
@@ -218,8 +218,8 @@ export default function Reels() {
 
   // IntersectionObserver for autoplay
   useEffect(() => {
-    if (!reels.length) return;
-    const videos = document.querySelectorAll("[data-reel-video]");
+    if (!flexes.length) return;
+    const videos = document.querySelectorAll("[data-flex-video]");
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -236,7 +236,7 @@ export default function Reels() {
 
     videos.forEach((v) => observer.observe(v));
     return () => observer.disconnect();
-  }, [reels]);
+  }, [flexes]);
 
   const handleVideoClick = () => {
     setMuted((prev) => !prev);
@@ -244,27 +244,27 @@ export default function Reels() {
     setTimeout(() => setShowMuteIcon(false), 800);
   };
 
-  const handleLike = (reel: any) => {
+  const handleLike = (flex: any) => {
     if (!user) {
       toast({ title: "Sign in to like", variant: "destructive" });
       return;
     }
-    const isLiked = likedReelIds.has(reel.id);
+    const isLiked = likedFlexIds.has(flex.id);
     likeMutation.mutate(
-      { reelId: reel.id, isLiked },
+      { flexId: flex.id, isLiked },
       {
         onSuccess: () => {
-          setLikedReelIds((prev) => {
+          setLikedFlexIds((prev) => {
             const next = new Set(prev);
-            if (isLiked) next.delete(reel.id);
-            else next.add(reel.id);
+            if (isLiked) next.delete(flex.id);
+            else next.add(flex.id);
             return next;
           });
           if (!isLiked) {
             void recommendationEventService.recordEvent({
               userId: user?.id ?? null,
-              entityType: "reel",
-              entityId: reel.id,
+              entityType: "flex",
+              entityId: flex.id,
               action: "like",
             });
           }
@@ -273,26 +273,26 @@ export default function Reels() {
     );
   };
 
-  const handleComment = (reel: any) => {
+  const handleComment = (flex: any) => {
     if (!user) {
       toast({ title: "Sign in to comment", variant: "destructive" });
       return;
     }
-    setSelectedReelId(reel.id);
+    setSelectedFlexId(flex.id);
     setCommentsOpen(true);
     void recommendationEventService.recordEvent({
       userId: user?.id ?? null,
-      entityType: "reel",
-      entityId: reel.id,
+      entityType: "flex",
+      entityId: flex.id,
       action: "comment",
     });
   };
 
-  const handleShare = async (reelId: string) => {
-    const url = `${window.location.origin}/reels?id=${reelId}`;
+  const handleShare = async (flexId: string) => {
+    const url = `${window.location.origin}/flexes?id=${flexId}`;
     if (navigator.share) {
       try {
-        await navigator.share({ title: "Check out this reel on GameFlex", url });
+        await navigator.share({ title: "Check out this flex on GameFlex", url });
         return;
       } catch (e) {
         // User cancelled or failed, fall through to clipboard
@@ -300,8 +300,8 @@ export default function Reels() {
     }
     void recommendationEventService.recordEvent({
       userId: user?.id ?? null,
-      entityType: "reel",
-      entityId: reelId,
+      entityType: "flex",
+      entityId: flexId,
       action: "share",
     });
     try {
@@ -312,7 +312,7 @@ export default function Reels() {
     }
   };
 
-  if (reels.length === 0) {
+  if (flexes.length === 0) {
     return (
       <div className="h-[100dvh] flex flex-col items-center justify-center bg-background text-muted-foreground">
         <div className="rounded-full bg-muted/40 p-6 mb-4">
@@ -331,17 +331,17 @@ export default function Reels() {
         className="h-[100dvh] overflow-y-scroll snap-y snap-mandatory bg-background md:bg-transparent scrollbar-hide"
         style={{ scrollSnapType: "y mandatory" }}
       >
-        {reels.map((reel: any, idx: number) => (
+        {flexes.map((flex: any, idx: number) => (
           <div
-            key={reel.id}
+            key={flex.id}
             className="h-[100dvh] w-full relative snap-start snap-always flex items-center justify-center bg-black md:bg-background md:py-4"
           >
             {/* Desktop: Constrained Card */}
             <div className="relative w-full h-full md:max-w-sm md:h-auto md:aspect-[9/16] md:mx-auto md:rounded-2xl md:overflow-hidden md:shadow-2xl md:border md:border-border/50">
               {/* Video */}
               <video
-                data-reel-video
-                src={reel.media_url}
+                data-flex-video
+                src={flex.media_url}
                 loop
                 muted={muted}
                 playsInline
@@ -372,28 +372,28 @@ export default function Reels() {
               {/* Bottom overlay */}
               <div className="absolute bottom-0 left-0 right-0 p-4 pb-safe bg-gradient-to-t from-black/80 via-black/40 to-transparent z-10">
                 <div className="flex items-center gap-3 mb-3">
-                  <Link to={`/player/${reel.user_id}`}>
+                  <Link to={`/player/${flex.user_id}`}>
                     <Avatar className="h-10 w-10 border-2 border-white">
-                      <AvatarImage src={reel.profile?.avatar_url} />
+                      <AvatarImage src={flex.profile?.avatar_url} />
                       <AvatarFallback className="bg-primary text-primary-foreground">
-                        {reel.profile?.username?.[0]?.toUpperCase() ?? "?"}
+                        {flex.profile?.username?.[0]?.toUpperCase() ?? "?"}
                       </AvatarFallback>
                     </Avatar>
                   </Link>
                   <div className="flex-1 min-w-0">
                     <Link
-                      to={`/player/${reel.user_id}`}
+                      to={`/player/${flex.user_id}`}
                       className="font-bold text-white text-sm block truncate"
                     >
-                      {reel.profile?.username ?? "Unknown"}
+                      {flex.profile?.username ?? "Unknown"}
                     </Link>
                   </div>
-                  {user && user.id !== reel.user_id && (
+                  {user && user.id !== flex.user_id && (
                     <Button
                       size="sm"
                       className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold h-8 px-4 rounded-full"
                       onClick={() =>
-                        followMutation.mutate({ targetUserId: reel.user_id, isFollowing: false })
+                        followMutation.mutate({ targetUserId: flex.user_id, isFollowing: false })
                       }
                     >
                       Follow
@@ -401,9 +401,9 @@ export default function Reels() {
                   )}
                 </div>
 
-                {reel.content && (
+                {flex.content && (
                   <p className="text-white text-sm mb-2 line-clamp-2 leading-relaxed">
-                    {reel.content}
+                    {flex.content}
                   </p>
                 )}
 
@@ -416,36 +416,36 @@ export default function Reels() {
               {/* Right controls */}
               <div className="absolute right-2 md:right-4 bottom-20 md:bottom-1/2 md:translate-y-1/2 flex flex-col gap-4 z-10">
                 <button
-                  onClick={() => handleLike(reel)}
+                  onClick={() => handleLike(flex)}
                   className="flex flex-col items-center gap-1 text-white active:scale-95 transition-transform"
                 >
                   <div className="w-12 h-12 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center hover:bg-white/20 transition-colors">
                     <Heart
                       className={cn(
                         "h-6 w-6",
-                        likedReelIds.has(reel.id) && "fill-destructive text-destructive",
+                        likedFlexIds.has(flex.id) && "fill-destructive text-destructive",
                       )}
                     />
                   </div>
                   <span className="text-xs font-semibold drop-shadow-lg">
-                    {(reel.likes_count ?? 0) + (likedReelIds.has(reel.id) ? 1 : 0)}
+                    {(flex.likes_count ?? 0) + (likedFlexIds.has(flex.id) ? 1 : 0)}
                   </span>
                 </button>
 
                 <button
-                  onClick={() => handleComment(reel)}
+                  onClick={() => handleComment(flex)}
                   className="flex flex-col items-center gap-1 text-white active:scale-95 transition-transform"
                 >
                   <div className="w-12 h-12 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center hover:bg-white/20 transition-colors">
                     <MessageCircle className="h-6 w-6" />
                   </div>
                   <span className="text-xs font-semibold drop-shadow-lg">
-                    {reel.comments_count ?? 0}
+                    {flex.comments_count ?? 0}
                   </span>
                 </button>
 
                 <button
-                  onClick={() => handleShare(reel.id)}
+                  onClick={() => handleShare(flex.id)}
                   className="flex flex-col items-center gap-1 text-white active:scale-95 transition-transform"
                 >
                   <div className="w-12 h-12 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center hover:bg-white/20 transition-colors">
@@ -459,13 +459,13 @@ export default function Reels() {
                       toast({ title: "Sign in to save", variant: "destructive" });
                       return;
                     }
-                    saveMutation.mutate({ reelId: reel.id, isSaved: savedReelIds.has(reel.id) });
+                    saveMutation.mutate({ flexId: flex.id, isSaved: savedFlexIds.has(flex.id) });
                   }}
                   className="flex flex-col items-center gap-1 text-white active:scale-95 transition-transform"
                 >
                   <div className="w-12 h-12 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center hover:bg-white/20 transition-colors">
                     <Bookmark
-                      className={cn("h-6 w-6", savedReelIds.has(reel.id) && "fill-white")}
+                      className={cn("h-6 w-6", savedFlexIds.has(flex.id) && "fill-white")}
                     />
                   </div>
                 </button>
@@ -499,14 +499,14 @@ export default function Reels() {
                     >
                       Not interested
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleShare(reel.id)}>
+                    <DropdownMenuItem onClick={() => handleShare(flex.id)}>
                       Copy link
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleShare(reel.id)}>
+                    <DropdownMenuItem onClick={() => handleShare(flex.id)}>
                       Share to...
                     </DropdownMenuItem>
-                    {reel.media_url && (
-                      <DropdownMenuItem onClick={() => window.open(reel.media_url, "_blank")}>
+                    {flex.media_url && (
+                      <DropdownMenuItem onClick={() => window.open(flex.media_url, "_blank")}>
                         Download
                       </DropdownMenuItem>
                     )}
@@ -555,8 +555,8 @@ export default function Reels() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                if (commentText.trim() && selectedReelId) {
-                  commentMutation.mutate({ reelId: selectedReelId, content: commentText.trim() });
+                if (commentText.trim() && selectedFlexId) {
+                  commentMutation.mutate({ flexId: selectedFlexId, content: commentText.trim() });
                 }
               }}
               className="flex gap-2"

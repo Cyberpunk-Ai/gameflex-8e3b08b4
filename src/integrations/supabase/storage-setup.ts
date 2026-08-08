@@ -4,7 +4,7 @@
 //   ('status-media', 'status-media', true),
 //   ('avatars', 'avatars', true),
 //   ('tournament-images', 'tournament-images', true),
-//   ('reels', 'reels', true),
+//   ('flexes', 'flexes', true),
 //   ('messages', 'messages', false)
 // ON CONFLICT (id) DO NOTHING;
 
@@ -12,6 +12,6 @@ export const STORAGE_BUCKETS = {
   STATUS_MEDIA: "status-media",
   AVATARS: "avatars",
   TOURNAMENT_IMAGES: "tournament-images",
-  REELS: "reels",
+  FLEX: "flexes",
   MESSAGES: "messages",
 } as const;

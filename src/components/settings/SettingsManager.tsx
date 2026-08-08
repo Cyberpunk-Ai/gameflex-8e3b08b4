@@ -1162,7 +1162,7 @@ export function SettingsManager({
                         {
                           key: "likes",
                           title: "Social Likes & Comments",
-                          desc: "Interactions on your posts and video reels",
+                          desc: "Interactions on your posts and video flexes",
                         },
                         {
                           key: "promotions",

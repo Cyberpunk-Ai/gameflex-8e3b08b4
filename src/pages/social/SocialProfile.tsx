@@ -65,7 +65,7 @@ export default function SocialProfile() {
   const queryClient = useQueryClient();
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
-  const [tab, setTab] = useState<"posts" | "reels" | "saved" | "achievements">("posts");
+  const [tab, setTab] = useState<"posts" | "flexes" | "saved" | "achievements">("posts");
   const [viewMode, setViewMode] = useState<"grid" | "cards">("grid");
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [followersModalOpen, setFollowersModalOpen] = useState(false);
@@ -342,7 +342,7 @@ export default function SocialProfile() {
   };
 
   const filteredPosts =
-    tab === "reels"
+    tab === "flexes"
       ? myPosts.filter((p: any) => p.media_type === "video")
       : tab === "saved"
         ? savedPosts
@@ -632,7 +632,7 @@ export default function SocialProfile() {
           <div className="flex items-center gap-6 md:gap-12">
             {[
               { id: "posts" as const, label: "POSTS", icon: Grid3x3 },
-              { id: "reels" as const, label: "FLEXES", icon: Film },
+              { id: "flexes" as const, label: "FLEXES", icon: Film },
               { id: "saved" as const, label: "SAVED", icon: Bookmark },
               { id: "achievements" as const, label: "ACHIEVEMENTS", icon: Trophy },
             ].map((t) => (
@@ -653,7 +653,7 @@ export default function SocialProfile() {
           </div>
 
           {/* Posts Layout View Toggle (Grid vs Cards View) */}
-          {(tab === "posts" || tab === "reels") && (
+          {(tab === "posts" || tab === "flexes") && (
             <div className="flex items-center gap-1 bg-secondary/40 p-1 rounded-lg border border-border/50">
               <button
                 onClick={() => setViewMode("grid")}
@@ -699,17 +699,17 @@ export default function SocialProfile() {
               <div className="py-16 text-center border border-dashed border-border/60 rounded-2xl mx-4 md:mx-0 p-8">
                 <div className="h-16 w-16 rounded-full bg-secondary flex items-center justify-center mx-auto mb-3">
                   {tab === "posts" && <Camera className="h-8 w-8 text-muted-foreground" />}
-                  {tab === "reels" && <Film className="h-8 w-8 text-muted-foreground" />}
+                  {tab === "flexes" && <Film className="h-8 w-8 text-muted-foreground" />}
                   {tab === "saved" && <Bookmark className="h-8 w-8 text-muted-foreground" />}
                 </div>
                 <h3 className="font-display font-bold text-lg mb-1">
                   {tab === "posts" && "No Posts Yet"}
-                  {tab === "reels" && "No Flex Clips Yet"}
+                  {tab === "flexes" && "No Flex Clips Yet"}
                   {tab === "saved" && "No Saved Items"}
                 </h3>
                 <p className="text-muted-foreground text-xs max-w-xs mx-auto mb-4">
                   {tab === "posts" && "Share your gaming highlights and photos to showcase them here."}
-                  {tab === "reels" && "Upload short video clips to build your personal gaming flex reel."}
+                  {tab === "flexes" && "Upload short video clips to build your personal gaming flex flex."}
                   {tab === "saved" && "Bookmarked photos and clips will appear in your saved collection."}
                 </p>
                 {tab === "posts" && (

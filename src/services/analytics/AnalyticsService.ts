@@ -10,7 +10,7 @@ export type ExtendedAnalyticsEvent =
   | "wallet_deposit"
   | "purchase"
   | "story_view"
-  | "reel_view"
+  | "flex_view"
   | "like"
   | "comment"
   | "share"

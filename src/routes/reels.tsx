@@ -3,13 +3,13 @@ import { pageSeo } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import React, { lazy, Suspense } from "react";
 
-const LazyPage = lazy(() => import("@/pages/social/Reels"));
+const LazyPage = lazy(() => import("@/pages/social/Flexes"));
 const Page: any = (props: any) => (
   <Suspense fallback={null}>
     <LazyPage {...props} />
   </Suspense>
 );
-export const Route = createFileRoute("/reels")({
+export const Route = createFileRoute("/flexes")({
   head: () =>
     pageSeo({
       title: "Flex — Short Gaming Clips | GameFlex",

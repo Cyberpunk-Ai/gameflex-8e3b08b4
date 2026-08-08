@@ -58,7 +58,7 @@ export default function PlayerProfile() {
   const nav = useNavigate();
   const queryClient = useQueryClient();
 
-  const [tab, setTab] = useState<"posts" | "reels" | "matches" | "achievements">("posts");
+  const [tab, setTab] = useState<"posts" | "flexes" | "matches" | "achievements">("posts");
   const [viewMode, setViewMode] = useState<"grid" | "cards">("grid");
   const [followersModalOpen, setFollowersModalOpen] = useState(false);
   const [followingModalOpen, setFollowingModalOpen] = useState(false);
@@ -292,7 +292,7 @@ export default function PlayerProfile() {
   const isOwnProfile = !!user?.id && user.id === targetUserId;
 
   const filteredPosts = playerPosts.filter((p: any) => {
-    if (tab === "reels") return p.media_type === "video";
+    if (tab === "flexes") return p.media_type === "video";
     return p.media_type !== "video";
   });
 
@@ -508,7 +508,7 @@ export default function PlayerProfile() {
           <div className="flex items-center gap-6 md:gap-10">
             {[
               { id: "posts" as const, label: "POSTS", icon: Grid3x3 },
-              { id: "reels" as const, label: "FLEXES", icon: Film },
+              { id: "flexes" as const, label: "FLEXES", icon: Film },
               { id: "matches" as const, label: "MATCHES", icon: Gamepad2 },
               { id: "achievements" as const, label: "ACHIEVEMENTS", icon: Trophy },
             ].map((t) => (
@@ -528,7 +528,7 @@ export default function PlayerProfile() {
             ))}
           </div>
 
-          {(tab === "posts" || tab === "reels") && (
+          {(tab === "posts" || tab === "flexes") && (
             <div className="flex items-center gap-1 bg-secondary/40 p-1 rounded-lg border border-border/50">
               <button
                 onClick={() => setViewMode("grid")}
@@ -555,7 +555,7 @@ export default function PlayerProfile() {
         </div>
 
         {/* TAB 1 & 2: POSTS & FLEXES */}
-        {(tab === "posts" || tab === "reels") && (
+        {(tab === "posts" || tab === "flexes") && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="px-4 md:px-0">
             {postsLoading ? (
               <div className="grid grid-cols-3 gap-1 md:gap-2">

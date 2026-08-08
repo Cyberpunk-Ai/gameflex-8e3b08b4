@@ -37,8 +37,8 @@ export class RecommendationEngine {
     switch (feedType) {
       case "stories":
         return this.rankStories(userId, followedUserIds, limit);
-      case "reels":
-        return this.rankReels(userId, followedUserIds, limit);
+      case "flexes":
+        return this.rankFlexes(userId, followedUserIds, limit);
       case "explore":
         return this.rankExplore(userId, followedUserIds, limit);
       case "friends":
@@ -96,9 +96,9 @@ export class RecommendationEngine {
   }
 
   /**
-   * Reels Feed: Short video recommendation optimizing for video engagement, duration retention, and creator affinity.
+   * Flexes Feed: Short video recommendation optimizing for video engagement, duration retention, and creator affinity.
    */
-  private async rankReels(
+  private async rankFlexes(
     userId: string | null | undefined,
     followedUserIds: Set<string>,
     limit: number,

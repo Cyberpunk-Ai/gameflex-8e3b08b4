@@ -1,11 +1,11 @@
 // @ts-nocheck
 import { userPreferenceEngine } from "./UserPreferenceEngine";
 
-export type RecommendationFeedType = "home" | "stories" | "reels" | "friends" | "explore";
+export type RecommendationFeedType = "home" | "stories" | "flexes" | "friends" | "explore";
 export type RecommendationEntityType =
   | "post"
   | "story"
-  | "reel"
+  | "flex"
   | "profile"
   | "friend"
   | "tournament"
@@ -23,7 +23,7 @@ export type RecommendationAction =
   | "unsave"
   | "comment"
   | "story_view"
-  | "reel_view";
+  | "flex_view";
 
 export interface RecommendationEvent {
   userId?: string | null;

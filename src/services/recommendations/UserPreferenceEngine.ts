@@ -116,7 +116,7 @@ export class UserPreferenceEngine {
           break;
         case "view":
         case "story_view":
-        case "reel_view":
+        case "flex_view":
           authorDelta = 0.3;
           break;
       }
@@ -132,7 +132,7 @@ export class UserPreferenceEngine {
       let typeDelta = 0;
       if (["like", "comment", "share", "save"].includes(action)) {
         typeDelta = 0.5;
-      } else if (["view", "story_view", "reel_view"].includes(action)) {
+      } else if (["view", "story_view", "flex_view"].includes(action)) {
         typeDelta = 0.1;
       }
       if (typeDelta !== 0) {

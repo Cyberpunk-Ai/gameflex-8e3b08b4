@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { recommendationEngine } from "./RecommendationEngine";
 
-export type RecommendationFeedType = "home" | "stories" | "reels" | "friends" | "explore";
+export type RecommendationFeedType = "home" | "stories" | "flexes" | "friends" | "explore";
 
 export interface RecommendationCandidate<T = any> {
   id: string;
